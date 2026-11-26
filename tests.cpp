@@ -218,3 +218,259 @@ void runEighthTest() {
 
     std::cout << "The eighth test complited.\n";
 }
+
+
+void runNinthTest() {
+    GameTower tower;
+
+    assert(tower.getType() == BoxType::GameTower);
+    assert(tower.getSize() == 0);
+    assert(tower.getWidth() == 10);
+    assert(tower.getLength() == 10);
+    assert(tower.getX() == 0);
+    assert(tower.getY() == 0);
+
+    std::cout << "The ninth test completed.\n";
+}
+
+
+void runTenthTest() {
+    GameTower tower;
+    GameBox box(10, 10, "Monopoly");
+
+    assert(tower.addLast(std::move(box), 0, 0) == true);
+
+    assert(tower.getSize() == 1);
+    assert(tower.getWidth() == 10);
+    assert(tower.getLength() == 10);
+
+    auto center = tower.getCenterOfMass();
+
+    assert(center.first == 5);
+    assert(center.second == 5);
+
+    std::cout << "The tenth test completed.\n";
+}
+
+
+void runEleventhTest() {
+    GameTower tower;
+
+    GameBox firstBox(10, 10, "Monopoly");
+    GameBox secondBox(2, 2, "Chess");
+
+    assert(tower.addLast(std::move(firstBox), 0, 0) == true);
+    assert(tower.addLast(std::move(secondBox), 2, 2) == true);
+
+    assert(tower.getSize() == 2);
+
+    auto center = tower.getCenterOfMass();
+
+    assert(center.first == 4);
+    assert(center.second == 4);
+
+    std::cout << "The eleventh test completed.\n";
+}
+
+
+void runTwelfthTest() {
+    GameTower tower;
+
+    GameBox firstBox(10, 10, "Monopoly");
+    GameBox secondBox(2, 2, "Chess");
+
+    assert(tower.addLast(std::move(firstBox), 0, 0) == true);
+    assert(tower.addLast(std::move(secondBox), 20, 20) == false);
+
+    assert(tower.getSize() == 1);
+
+    std::cout << "The twelfth test completed.\n";
+}
+
+
+void runThirteenthTest() {
+    GameTower tower;
+
+    GameBox firstBox(10, 10, "Monopoly");
+    GameBox secondBox(2, 2, "Chess");
+
+    assert(tower.addLast(std::move(firstBox), 0, 0) == true);
+    assert(tower.addLast(std::move(secondBox), 2, 2) == true);
+
+    tower.removeLast();
+
+    assert(tower.getSize() == 1);
+
+    auto center = tower.getCenterOfMass();
+
+    assert(center.first == 5);
+    assert(center.second == 5);
+
+    std::cout << "The thirteenth test completed.\n";
+}
+
+
+void runFourteenthTest() {
+    GameTower tower;
+
+    GameBox box(10, 10, "Monopoly");
+
+    assert(tower.addLast(std::move(box), 0, 0) == true);
+
+    tower.removeLast();
+
+    assert(tower.getSize() == 0);
+    assert(tower.getWidth() == 10);
+    assert(tower.getLength() == 10);
+    assert(tower.getX() == 0);
+    assert(tower.getY() == 0);
+
+    auto center = tower.getCenterOfMass();
+
+    assert(center.first == 5);
+    assert(center.second == 5);
+
+    std::cout << "The fourteenth test completed.\n";
+}
+
+
+void runFifteenthTest() {
+    GameTower tower;
+
+    GameBox firstBox(10, 10, "Monopoly");
+    GameBox secondBox(2, 2, "Chess");
+
+    assert(tower.addLast(std::move(firstBox), 0, 0) == true);
+    assert(tower.addLast(std::move(secondBox), 2, 2) == true);
+
+    tower.clear();
+
+    assert(tower.getSize() == 0);
+    assert(tower.getWidth() == 10);
+    assert(tower.getLength() == 10);
+    assert(tower.getX() == 0);
+    assert(tower.getY() == 0);
+
+    auto center = tower.getCenterOfMass();
+
+    assert(center.first == 5);
+    assert(center.second == 5);
+
+    std::cout << "The fifteenth test completed.\n";
+}
+
+
+void runSixteenthTest() {
+    GameTower tower;
+
+    bool caught = false;
+
+    try {
+        tower.getLast();
+    } catch (const std::out_of_range&) {
+        caught = true;
+    }
+
+    assert(caught == true);
+
+    GameBox box(10, 10, "Monopoly");
+
+    assert(tower.addLast(std::move(box), 0, 0) == true);
+
+    const GameBox& lastBox = tower.getLast();
+
+    assert(lastBox.getWidth() == 10);
+    assert(lastBox.getLength() == 10);
+    assert(lastBox.getX() == 0);
+    assert(lastBox.getY() == 0);
+
+    std::cout << "The sixteenth test completed.\n";
+}
+
+
+void runSeventeenthTest() {
+    GameTower tower;
+
+    GameBox firstBox(10, 10, "Monopoly");
+    GameBox secondBox(2, 2, "Chess");
+    GameBox replacementBox(2, 2, "Checkers");
+
+    assert(tower.addLast(std::move(firstBox), 0, 0) == true);
+    assert(tower.addLast(std::move(secondBox), 2, 2) == true);
+
+    assert(tower.replaceLast(std::move(replacementBox), 3, 3) == true);
+
+    assert(tower.getSize() == 2);
+    assert(tower.getLast().getWidth() == 2);
+    assert(tower.getLast().getX() == 3);
+    assert(tower.getLast().getY() == 3);
+
+    std::cout << "The seventeenth test completed.\n";
+}
+
+
+void runEighteenthTest() {
+    GameTower tower;
+
+    GameBox firstBox(10, 10, "Monopoly");
+    GameBox secondBox(2, 2, "Chess");
+    GameBox replacementBox(2, 2, "Checkers");
+
+    assert(tower.addLast(std::move(firstBox), 0, 0) == true);
+    assert(tower.addLast(std::move(secondBox), 2, 2) == true);
+
+    assert(tower.replaceLast(std::move(replacementBox), 20, 20) == false);
+
+    assert(tower.getSize() == 2);
+
+    assert(tower.getLast().getX() == 2);
+    assert(tower.getLast().getY() == 2);
+
+    std::cout << "The eighteenth test completed.\n";
+}
+
+
+void runNineteenthTest() {
+    GameTower firstTower;
+
+    GameBox firstBox(10, 10, "Monopoly");
+    GameBox secondBox(2, 2, "Chess");
+
+    assert(firstTower.addLast(std::move(firstBox), 0, 0) == true);
+    assert(firstTower.addLast(std::move(secondBox), 2, 2) == true);
+
+    GameTower secondTower(firstTower);
+
+    assert(secondTower.getType() == BoxType::GameTower);
+    assert(secondTower.getSize() == 2);
+
+    assert(secondTower.getLast().getWidth() == 2);
+    assert(secondTower.getLast().getLength() == 2);
+
+    std::cout << "The nineteenth test completed.\n";
+}
+
+
+void runTwentiethTest() {
+    GameTower tower;
+    GameBox* box = &tower;
+
+    assert(box->getType() == BoxType::GameTower);
+
+    std::cout << "The twentieth test completed.\n";
+}
+
+
+void runTwentyFirstTest() {
+    GameTower tower;
+    GameCase* gameCase = &tower;
+
+    assert(gameCase->getSize() == 0);
+
+    GameBox firstBox(10, 10, "Monopoly");
+    assert(tower.addLast(std::move(firstBox), 0, 0));
+
+    assert(gameCase->getSize() == 1);
+
+    std::cout << "The twenty-first test completed.\n";
+}

@@ -34,3 +34,14 @@ void viewOptions();
  * without terminating the program.
  */
 void runCLI();
+
+/**
+ * @brief Prints the current physical and virtual memory usage of the program.
+ *
+ * Reads memory information from /proc/self/status (Linux).
+ * If the file cannot be opened, prints an error message.
+ *
+ * @note VmRSS represents physical memory usage, while VmSize represents
+ *       virtual memory usage.
+ */
+void printMemoryUsage();

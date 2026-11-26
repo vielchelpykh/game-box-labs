@@ -42,6 +42,19 @@ int main() {
         runSixthTest();
         runSeventhTest();
         runEighthTest();
+        runNinthTest();
+        runTenthTest();
+        runEleventhTest();
+        runTwelfthTest();
+        runThirteenthTest();
+        runFourteenthTest();
+        runFifteenthTest();
+        runSixteenthTest();
+        runSeventeenthTest();
+        runEighteenthTest();
+        runNineteenthTest();
+        runTwentiethTest();
+        runTwentyFirstTest();
     #endif
 
     #ifdef CLI

@@ -17,11 +17,37 @@
 #include <iostream>
 #include "box.hpp"
 #include <map>
+#include <fstream>
+#include <string>
+#include <iostream>
+
+
+void printMemoryUsage() {
+    std::ifstream file("/proc/self/status");
+
+    if (!file.is_open()) {
+        std::cerr << "Cannot read memory information\n";
+        return;
+    }
+
+    std::string line;
+
+    while (std::getline(file, line)) {
+        if (line.find("VmRSS:") == 0) {
+            std::cout << "Physical memory usage: " << line.substr(6) << '\n';
+        }
+
+        if (line.find("VmSize:") == 0) {
+            std::cout << "Virtual memory usage: " << line.substr(7) << '\n';
+        }
+    }
+}
 
 
 void viewOptions() {
     std::cout << "What you can do:\n";
-    std::cout << "0 - end\n";
+
+    std::cout << "Any character except those listed below - end\n";
 
     std::cout << "1 - Create game box\n";
     std::cout << "2 - get width of game box with your id\n";
@@ -30,7 +56,6 @@ void viewOptions() {
     std::cout << "5 - get y coordinate of game box with your id\n";
     std::cout << "6 - get title of game box with your id\n";
     std::cout << "7 - get center of mass of game box with your id\n";
-
     std::cout << "8 - get type of your game box\n";
     std::cout << "9 - set x coordinate of game box with your id\n";
     std::cout << "10 - set y coordinate of game box with your id\n";
@@ -45,23 +70,35 @@ void viewOptions() {
     std::cout << "18 - get y coordinate of game case with your id\n";
     std::cout << "19 - get size of game case with your id\n";
     std::cout << "20 - get center of mass of game case with your id\n";
-
     std::cout << "21 - get type of your game case\n";
     std::cout << "22 - set x coordinate of game case with your id\n";
     std::cout << "23 - set y coordinate of game case with your id\n";
     std::cout << "24 - set x and y coordinates of game case with your id\n";
     std::cout << "25 - check intersection game case [ first id ] with game case [ second id ]\n";
-
     std::cout << "26 - watch option to add in game case with your id\n";
     std::cout << "27 - add game box with your id to game case with your id\n";
     std::cout << "28 - watch all your game cases\n";
 
-    std::cout << "29 - watch all options\n";
+    std::cout << "29 - Create game tower\n";
+    std::cout << "30 - add element with [ id ] in game tower with [ id ]\n";
+    std::cout << "31 - remove last element from game tower with [ id ]\n";
+    std::cout << "32 - remove all elements from game tower with [ id ]\n";
+    std::cout << "33 - get last element from game tower with [ id ]\n";
+    std::cout << "34 - replace last element from game tower with [ id ] on element with [ id ]\n";
+    std::cout << "35 - watch all elements in tower with [ id ]\n";
+    std::cout << "36 - watch all game towers\n";
+    std::cout << "37 - get center of mass of game tower with [ id ]\n";
+
+    std::cout << "38 - watch all options\n";
 }
 
 
 void runCLI() {
     std::cout << "<<<--- Console interface\n";
+
+    std::cout << "Initial memory:\n";
+    printMemoryUsage();
+
     viewOptions();
 
     int16_t option;
@@ -70,12 +107,12 @@ void runCLI() {
 
     std::map<int64_t, GameBox> boxes;
     std::map<int64_t, GameCase> cases;
+    std::map<int64_t, GameTower> towers;
 
     while (option != 0) {
         switch (option)
         {
         case 1: {
-
             std::cout << "Do you want to have the base game box, castom, or copy from any other one? (0 - base, 1 - castom, 2 - copy): ";
             int16_t choose;
             do {
@@ -84,16 +121,16 @@ void runCLI() {
 
             if (choose == 0) {
                 GameBox box;
-                boxes[box.getID()] = box;
+                boxes.emplace(box.getID(), box);
                 std::cout << "Your new box:\n";
                 box.print();
             } else if (choose == 1) {
-                std::cout << "Write width, length, and gameTitle of your new game box: (width: , length: ,gameTitle: ) ";
+                std::cout << "Write width, length, and gameTitle of your new game box: (width: , length: , gameTitle: ) ";
                 double width, length;
                 std::string gameTitle;
                 std::cin >> width >> length >> gameTitle;
                 GameBox box(width, length, gameTitle);
-                boxes[box.getID()] = box;
+                boxes.emplace(box.getID(), box);
                 std::cout << "Your new box:\n";
                 box.print();
             } else {
@@ -101,9 +138,8 @@ void runCLI() {
                 int64_t id;
                 std::cin >> id;
                 try {
-                    GameBox copyBox = boxes.at(id);
-                    GameBox box(copyBox);
-                    boxes[box.getID()] = box;
+                    const GameBox& box = boxes.at(id);
+                    boxes.emplace(box.getID(), box);
                     std::cout << "Your new box:\n";
                     box.print();
                 } catch (const std::out_of_range &err) {
@@ -113,12 +149,11 @@ void runCLI() {
             break;
         }
         case 2: {
-
             std::cout << "Write the id of game box for view width: ";
             int64_t id;
             std::cin >> id;
             try {
-                GameBox box = boxes.at(id);
+                const GameBox& box = boxes.at(id);
                 std::cout << "Width of your game box: " << box.getWidth();
             } catch (const std::out_of_range &err) {
                 std::cerr << "key not found: " << err.what() << std::endl;
@@ -130,7 +165,7 @@ void runCLI() {
             int64_t id;
             std::cin >> id;
             try {
-                GameBox box = boxes.at(id);
+                const GameBox& box = boxes.at(id);
                 std::cout << "Length of your game box: " << box.getLength();
             } catch (const std::out_of_range &err) {
                 std::cerr << "key not found: " << err.what() << std::endl;
@@ -142,7 +177,7 @@ void runCLI() {
             int64_t id;
             std::cin >> id;
             try {
-                GameBox box = boxes.at(id);
+                const GameBox& box = boxes.at(id);
                 std::cout << "x coordinate of your game box: " << box.getX();
             } catch (const std::out_of_range &err) {
                 std::cerr << "key not found: " << err.what() << std::endl;
@@ -154,7 +189,7 @@ void runCLI() {
             int64_t id;
             std::cin >> id;
             try {
-                GameBox box = boxes.at(id);
+                const GameBox& box = boxes.at(id);
                 std::cout << "y coordinate of your game box: " << box.getY();
             } catch (const std::out_of_range &err) {
                 std::cerr << "key not found: " << err.what() << std::endl;
@@ -166,7 +201,7 @@ void runCLI() {
             int64_t id;
             std::cin >> id;
             try {
-                GameBox box = boxes.at(id);
+                const GameBox& box = boxes.at(id);
                 std::cout << "Title of your game box: " << box.getTitle();
             } catch (const std::out_of_range &err) {
                 std::cerr << "key not found: " << err.what() << std::endl;
@@ -178,7 +213,7 @@ void runCLI() {
             int64_t id;
             std::cin >> id;
             try {
-                GameBox box = boxes.at(id);
+                const GameBox& box = boxes.at(id);
                 auto centerOfMass = box.getCenterOfMass();
                 std::cout << "Center of mass of your game box: (" << centerOfMass.first << ", " << centerOfMass.second << ")\n";
             } catch (const std::out_of_range &err) {
@@ -191,7 +226,7 @@ void runCLI() {
             int64_t id;
             std::cin >> id;
             try {
-                GameBox box = boxes.at(id);
+                const GameBox& box = boxes.at(id);
                 auto type = box.getType();
                 if (type == BoxType::GameBox) {
                     std::cout << "Type of your game box: GameBox\n";
@@ -208,7 +243,7 @@ void runCLI() {
             int64_t id;
             std::cin >> id;
             try {
-                GameBox box = boxes.at(id);
+                GameBox& box = boxes.at(id);
                 double x;
                 std::cout << "Write new x coordinate: " ;
                 std::cin >> x;
@@ -225,7 +260,7 @@ void runCLI() {
             int64_t id;
             std::cin >> id;
             try {
-                GameBox box = boxes.at(id);
+                GameBox& box = boxes.at(id);
                 double y;
                 std::cout << "Write new y coordinate: " ;
                 std::cin >> y;
@@ -242,7 +277,7 @@ void runCLI() {
             int64_t id;
             std::cin >> id;
             try {
-                GameBox box = boxes.at(id);
+                GameBox& box = boxes.at(id);
                 double x;
                 double y;
                 std::cout << "Write new x and y coordinates (x: , y: ): " ;
@@ -274,9 +309,11 @@ void runCLI() {
             break;
         }
         case 13: {
-            std::cout << "All boxes that you have:\n";
+            std::cout << "\n<--- ALL GAME BOXES --->\n";
+            if (boxes.empty()) std::cout << "No boxes found.\n";
             for (const auto &[id, box] : boxes) {
                 box.print();
+                std::cout << "----------------------------------------\n";
             }
             break;
         }
@@ -322,7 +359,7 @@ void runCLI() {
             int64_t id;
             std::cin >> id;
             try {
-                GameCase gameCase = cases.at(id);
+                const GameCase& gameCase = cases.at(id);
                 std::cout << "Width of your game case: " << gameCase.getWidth();
             } catch (const std::out_of_range &err) {
                 std::cerr << "key not found: " << err.what() << std::endl;
@@ -334,7 +371,7 @@ void runCLI() {
             int64_t id;
             std::cin >> id;
             try {
-                GameCase gameCase = cases.at(id);
+                const GameCase& gameCase = cases.at(id);
                 std::cout << "Length of your game case: " << gameCase.getLength();
             } catch (const std::out_of_range &err) {
                 std::cerr << "key not found: " << err.what() << std::endl;
@@ -346,7 +383,7 @@ void runCLI() {
             int64_t id;
             std::cin >> id;
             try {
-                GameCase gameCase = cases.at(id);
+                const GameCase& gameCase = cases.at(id);
                 std::cout << "x coordinate of your game case: " << gameCase.getX();
             } catch (const std::out_of_range &err) {
                 std::cerr << "key not found: " << err.what() << std::endl;
@@ -358,7 +395,7 @@ void runCLI() {
             int64_t id;
             std::cin >> id;
             try {
-                GameCase gameCase = cases.at(id);
+                const GameCase& gameCase = cases.at(id);
                 std::cout << "y coordinate of your game case: " << gameCase.getY();
             } catch (const std::out_of_range &err) {
                 std::cerr << "key not found: " << err.what() << std::endl;
@@ -370,7 +407,7 @@ void runCLI() {
             int64_t id;
             std::cin >> id;
             try {
-                GameCase gameCase = cases.at(id);
+                const GameCase& gameCase = cases.at(id);
                 std::cout << "Size of your game case: " << gameCase.getSize();
             } catch (const std::out_of_range &err) {
                 std::cerr << "key not found: " << err.what() << std::endl;
@@ -382,7 +419,7 @@ void runCLI() {
             int64_t id;
             std::cin >> id;
             try {
-                GameCase gameCase = cases.at(id);
+                const GameCase& gameCase = cases.at(id);
                 auto centerOfMass = gameCase.getCenterOfMass();
                 std::cout << "Center of mass of your game case: (" << centerOfMass.first << ", " << centerOfMass.second << ")\n";
             } catch (const std::out_of_range &err) {
@@ -395,7 +432,7 @@ void runCLI() {
             int64_t id;
             std::cin >> id;
             try {
-                GameCase gameCase = cases.at(id);
+                const GameCase& gameCase = cases.at(id);
                 auto type = gameCase.getType();
                 if (type == BoxType::GameBox) {
                     std::cout << "Type of your game case: GameBox\n";
@@ -412,7 +449,7 @@ void runCLI() {
             int64_t id;
             std::cin >> id;
             try {
-                GameCase gameCase = cases.at(id);
+                GameCase& gameCase = cases.at(id);
                 double x;
                 std::cout << "Write new x coordinate: " ;
                 std::cin >> x;
@@ -429,7 +466,7 @@ void runCLI() {
             int64_t id;
             std::cin >> id;
             try {
-                GameCase gameCase = cases.at(id);
+                GameCase& gameCase = cases.at(id);
                 double y;
                 std::cout << "Write new y coordinate: " ;
                 std::cin >> y;
@@ -446,7 +483,7 @@ void runCLI() {
             int64_t id;
             std::cin >> id;
             try {
-                GameCase gameCase = cases.at(id);
+                GameCase& gameCase = cases.at(id);
                 double x;
                 double y;
                 std::cout << "Write new x and y coordinates (x: , y: ): " ;
@@ -478,7 +515,7 @@ void runCLI() {
             break;
         }
         case 26: {
-            std::cout << "Write the id of game case for view option to add:\n";
+            std::cout << "Write the id of game case for view option to add: ";
             int64_t id;
             std::cin >> id;
             try {
@@ -494,15 +531,20 @@ void runCLI() {
             break;
         }
         case 27: {
-            std::cout << "Write the id of game box and the id of game case (box_id: , case_id: ) :\n";
+            std::cout << "Write the id of game box and the id of game case (box_id: , case_id: ): ";
             int64_t box_id, case_id;
             std::cin >> box_id >> case_id;
             try {
-                GameBox box = boxes.at(box_id);
-                GameCase gameCase = cases.at(case_id);
+                GameBox& box = boxes.at(box_id);
+                GameCase& gameCase = cases.at(case_id);
+                if (box.isPlaced()) {
+                    std::cout << "Error: This box is already placed in element with ID " << box.getPlacedInId() << "!\n";
+                    break;
+                }
+
                 if (gameCase.add(box)) {
-                    std::cout << "You add your box to your case. Your new case:\n";
-                    gameCase.print();
+                    box.setPlacedInId(case_id);
+                    std::cout << "Success: Box added to your case.\n";
                 } else {
                     std::cout << "You can't add this box to this case.\n";
                 }
@@ -512,13 +554,169 @@ void runCLI() {
             break;
         }
         case 28: {
-            std::cout << "All game cases that you have:\n";
+            std::cout << "\n<--- ALL GAME CASES --->\n";
+            if (cases.empty()) std::cout << "No cases found.\n";
             for (const auto &[id, gameCase] : cases) {
                 gameCase.print();
+                std::cout << "----------------------------------------\n";
             }
             break;
         }
         case 29: {
+            std::cout << "Do you want to have a base game tower (empty) or copy from another one? (0 - base, 1 - copy): ";
+            int16_t choose;
+            do {
+                std::cin >> choose;
+            } while (choose != 0 && choose != 1);
+
+            if (choose == 0) {
+                GameTower tower;
+                int64_t towerId = tower.getID();
+
+                towers.emplace(towerId, std::move(tower));
+
+                std::cout << "Your new empty tower (ID: " << towerId << "):\n";
+                towers.at(towerId).print();
+            } 
+            else {
+                std::cout << "Write the id of the game tower you want to copy: ";
+                int64_t id;
+                std::cin >> id;
+                try {
+                    GameTower& originalTower = towers.at(id);
+                    
+                    GameTower newTower(originalTower); 
+                    
+                    int64_t newId = newTower.getID();
+
+                    towers.emplace(newId, std::move(newTower));
+
+                    std::cout << "Tower copied successfully! New tower ID: " << newId << "\n";
+                } catch (const std::out_of_range &err) {
+                    std::cerr << "Key not found: " << err.what() << std::endl;
+                }
+            }
+            break;
+        }
+        case 30: {
+            int64_t towerId, boxId;
+            double x, y;
+            std::cout << "Enter tower ID: "; 
+            std::cin >> towerId;
+            std::cout << "Enter box ID: "; 
+            std::cin >> boxId;
+            std::cout << "Enter X and Y coordinates: "; 
+            std::cin >> x >> y;
+            try {
+                GameTower& tower = towers.at(towerId);
+                GameBox& box = boxes.at(boxId); 
+                
+                if (box.isPlaced()) {
+                    std::cout << "Error: This box is already placed in element with ID " << box.getPlacedInId() << "!\n";
+                    break;
+                }
+
+                GameBox boxCopy = box;
+                boxCopy.setID(box.getID());
+
+                if (tower.addLast(std::move(boxCopy), x, y)) {
+                    box.setPlacedInId(towerId);
+                    std::cout << "Box added successfully.\n";
+                } else {
+                    std::cout << "Cannot add box: tower will fall or doesn't fit.\n";
+                }
+            } catch (const std::out_of_range &) {
+                std::cerr << "ID not found!\n";
+            }
+            break;
+        }
+        case 31: {
+            int64_t towerId;
+            std::cout << "Enter tower ID: "; std::cin >> towerId;
+            try {
+                GameTower& tower = towers.at(towerId);
+                tower.removeLast();
+                std::cout << "Last element removed.\n";
+            } catch (const std::out_of_range &) {
+                std::cerr << "Tower not found!\n";
+            }
+            break;
+        }
+        case 32: {
+            int64_t towerId;
+            std::cout << "Enter tower ID: "; std::cin >> towerId;
+            try {
+                towers.at(towerId).clear();
+                std::cout << "Tower cleared.\n";
+            } catch (const std::out_of_range &) {
+                std::cerr << "Tower not found!\n";
+            }
+            break;
+        }
+        case 33: {
+            int64_t towerId;
+            std::cout << "Enter tower ID: "; std::cin >> towerId;
+            try {
+                GameBox lastBox = towers.at(towerId).getLast();
+                std::cout << "Last element:\n";
+                lastBox.print();
+            } catch (const std::out_of_range &) {
+                std::cerr << "Tower not found!\n";
+            }
+            break;
+        }
+        case 34: {
+            int64_t towerId, boxId;
+            double x, y;
+            std::cout << "Enter tower ID: "; std::cin >> towerId;
+            std::cout << "Enter new box ID: "; std::cin >> boxId;
+            std::cout << "Enter X and Y: "; std::cin >> x >> y;
+            
+            try {
+                GameTower& tower = towers.at(towerId);
+                GameBox boxCopy = boxes.at(boxId);
+                
+                tower.replaceLast(std::move(boxCopy), x, y);
+                std::cout << "Replaced successfully.\n";
+            } catch (const std::out_of_range &) {
+                std::cerr << "Tower or Box not found!\n";
+            }
+            break;
+        }
+        case 35: {
+            int64_t towerId;
+            std::cout << "Enter tower ID: "; std::cin >> towerId;
+            try {
+                towers.at(towerId).print();
+            } catch (const std::out_of_range &) {
+                std::cerr << "Tower not found!\n";
+            }
+            break;
+        }
+        case 36: {
+            std::cout << "\n<--- ALL GAME TOWERS --->\n";
+            if (towers.empty()) {
+                std::cout << "No towers found.\n";
+            } else {
+                for (const auto &[id, tower] : towers) {
+                    tower.print();
+                    std::cout << "----------------------------------------\n";
+                }
+            }
+            break;
+        }
+        case 37: {
+            int64_t towerId;
+            std::cout << "Enter tower ID: "; std::cin >> towerId;
+            try {
+                auto centerOfMass = towers.at(towerId).getCenterOfMass();
+                std::cout << "Center of mass of tower: (" << centerOfMass.first << ", " << centerOfMass.second << ")\n";
+            } catch (const std::out_of_range &) {
+                std::cerr << "Tower not found!\n";
+            }
+            break;
+        }
+        case 38: {
             viewOptions();
             break;
         }
@@ -532,6 +730,8 @@ void runCLI() {
         std::cin >> option;
     }
     
-
+    std::cout << "\nMemory after creating objects:\n";
+    printMemoryUsage();
+    
     std::cout << "Thanks! See you!\n";
 }

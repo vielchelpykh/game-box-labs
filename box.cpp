@@ -15,6 +15,10 @@
 #include <stdexcept>
 #include <iostream>
 
+
+/****************************GameBox********************* */
+/****************************GameBox********************* */
+
 void GameBox::initializeCenterOfMass() {
     centerOfMass.first = x + width / 2;
     centerOfMass.second = y + length / 2;
@@ -27,6 +31,8 @@ GameBox::GameBox() {
     x = 0;
     y = 0;
     id = uniqueID++;
+    placementStatus = false;
+    placedInId = -1;
     initializeCenterOfMass();
 }
 
@@ -49,6 +55,8 @@ GameBox::GameBox(
     x = 0;
     y = 0;
     id = uniqueID++;
+    placementStatus = false;
+    placedInId = -1;
     initializeCenterOfMass();
 }
 
@@ -56,9 +64,11 @@ GameBox::GameBox(const GameBox &Box) {
     width = Box.width;
     length = Box.length;
     gameTitle = Box.gameTitle;
-    x = 0;
-    y = 0;
+    x = Box.x;
+    y = Box.y;
     id = uniqueID++;
+    placementStatus = false;
+    placedInId = -1;
     initializeCenterOfMass();
 }
 
@@ -129,6 +139,32 @@ void GameBox::print() const {
     std::cout << "width: " << width << std::endl;
     std::cout << "length: " << length << std::endl;
     std::cout << "centerOfMass: (" << centerOfMass.first << ", " << centerOfMass.second << ")" << std::endl;
+    if (placementStatus) {
+        std::cout << "game box is placed in element witd id = `" << placedInId << "`" << std::endl;
+    } else {
+        std::cout << "game box is not placed" << std::endl;
+    }
+}
+
+bool GameBox::isPlaced() const {
+    return placementStatus;
+}
+
+void GameBox::setPlaced(bool status) {
+    placementStatus = status;
+}
+
+int64_t GameBox::getPlacedInId() const {
+    return placedInId;
+}
+    
+void GameBox::setPlacedInId(int64_t id) {
+    placedInId = id;
+    setPlaced(true);
+}
+
+void GameBox::setID(int64_t newId) {
+    id = newId;
 }
 
 /****************************GameCase********************* */
@@ -198,6 +234,8 @@ bool GameCase::add(const GameBox &gameBox) {
     }
 
     boxes.push_back(gameBox);
+    boxes.back().setID(gameBox.getID());
+    boxes.back().setPlacedInId(getID());
     changeCenterOfMass(std::move(newCenterOfMass));
 
     return true;
@@ -218,14 +256,19 @@ void GameCase::print() const {
     std::cout << "width: " << width << std::endl;
     std::cout << "length: " << length << std::endl;
     std::cout << "centerOfMass: (" << centerOfMass.first << ", " << centerOfMass.second << ")" << std::endl;
-    std::cout << "size: " << size << std::endl;
+    std::cout << "capacity: " << boxes.size() << " / " << size << std::endl;
+    if (placementStatus) {
+        std::cout << "game case is placed in element witd id = `" << placedInId << "`" << std::endl;
+    } else {
+        std::cout << "game case is not placed" << std::endl;
+    }
     std::cout << "inner boxes:\n";
     for (const auto &box : boxes) {
         box.print();
     }
 }
 
-int64_t GameCase::getSize() const {
+std::size_t GameCase::getSize() const {
     return size;
 }
 
@@ -239,4 +282,152 @@ bool GameCase::isFit(const GameBox &gameBox) const {
     }
 
     return false;
+}
+
+/****************************GameTower********************* */
+/****************************GameTower********************* */
+
+GameTower::GameTower(GameTower &&tower) 
+    : GameCase(std::move(tower)),
+    storage(std::move(tower.storage))
+    {}
+
+GameTower::GameTower(const GameTower &tower)
+    : GameCase(tower),
+    storage(tower.storage)
+    {}
+
+bool GameTower::addLast(GameBox &&gameBox, double x, double y) {
+    gameBox.setCoordinates(x, y);
+    
+    if (storage.empty()) {
+        storage.push_back(std::move(gameBox));
+
+        changeCenterOfMass(storage.back().getCenterOfMass());
+
+        this->x = storage.back().getX();
+        this->y = storage.back().getY();
+        width = storage.back().getWidth();
+        length = storage.back().getLength();
+
+        return true;
+    }
+
+    if (!isFit(gameBox)) {
+        return false;
+    }
+
+    std::pair<double, double> newCenterOfMass = createNewCenterOfMass(gameBox, true);
+    if (isFell(newCenterOfMass)) {
+        return false;
+    }
+
+    storage.push_back(gameBox);
+    changeCenterOfMass(std::move(newCenterOfMass));
+    this->x = std::min(gameBox.getX(), this->x) ;
+    this->y = std::max(gameBox.getY(), this->y);
+    width = std::max(gameBox.getWidth(), width);
+    length = std::max(gameBox.getLength(), length);
+
+    return true;
+}
+
+std::pair<double, double> GameTower::createNewCenterOfMass(const GameBox &gameBox, bool increase) {
+    std::pair<double, double> newCenterOfMass;
+    std::pair<double, double> gameBoxCenterOfMass = gameBox.getCenterOfMass();
+
+    double countBoxesInCase = static_cast<double>(storage.size());
+    if (increase) {
+        double totalWeight = countBoxesInCase + 1.0;
+    
+        newCenterOfMass.first = (centerOfMass.first * countBoxesInCase + gameBoxCenterOfMass.first) / totalWeight;
+        newCenterOfMass.second = (centerOfMass.second * countBoxesInCase + gameBoxCenterOfMass.second) / totalWeight;
+    } else {
+        if (countBoxesInCase == 0) {
+            return std::make_pair(0, 0);
+        }
+        double totalWeight = countBoxesInCase - 1.0;
+    
+        newCenterOfMass.first = (centerOfMass.first * countBoxesInCase - gameBoxCenterOfMass.first) / totalWeight;
+        newCenterOfMass.second = (centerOfMass.second * countBoxesInCase - gameBoxCenterOfMass.second) / totalWeight;
+    }
+    return newCenterOfMass;
+}
+
+void GameTower::removeLast() {
+    if (storage.empty()) {
+        throw std::out_of_range("Tower is empty");
+    }
+
+    if (storage.size() == 1) {
+        storage.pop_back();
+
+        width = 10;
+        length = 10;
+        setCoordinates(0, 0);
+        return;
+    }
+
+    changeCenterOfMass(
+        createNewCenterOfMass(storage.back(), false)
+    );
+
+    storage.pop_back();
+}
+
+void GameTower::clear() {
+    storage.clear();
+
+    width = 10;
+    length = 10;
+    setCoordinates(0, 0);
+}
+
+std::size_t GameTower::getSize() const {
+    return storage.size();
+}
+
+GameBox GameTower::getLast() const {
+    if (storage.empty()) {
+        throw std::out_of_range("Tower is empty");
+    }
+
+    return storage.back();
+}
+
+bool GameTower::replaceLast(GameBox&& box, double x, double y) {
+    if (storage.empty()) {
+        return false;
+    }
+
+    GameBox oldBox = storage.back();
+    oldBox.setID(storage.back().getID());
+
+    removeLast();
+
+    if (addLast(std::move(box), x, y)) {
+        return true;
+    }
+
+    addLast(std::move(oldBox), oldBox.getX(), oldBox.getY());
+    return false;
+}
+
+void GameTower::print() const {
+    std::cout << "id: " << id << std::endl;
+    std::cout << "x: " << x << std::endl;
+    std::cout << "y: " << y << std::endl;
+    std::cout << "width: " << width << std::endl;
+    std::cout << "length: " << length << std::endl;
+    std::cout << "centerOfMass: (" << centerOfMass.first << ", " << centerOfMass.second << ")" << std::endl;
+    std::cout << "size: " << this->getSize() << std::endl;
+    std::cout << "fill (boxes in tower): " << storage.size() << std::endl;
+    std::cout << "inner elements:\n";
+    for (const auto &element : storage) {
+        element.print();
+    }
+}
+
+BoxType GameTower::getType() const {
+    return BoxType::GameTower;
 }

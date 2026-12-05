@@ -1,0 +1,45 @@
+.button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  border: 1px solid #303746;
+  border-radius: 8px;
+  padding: 0 12px;
+  width: 100%;
+  height: 44px;
+  min-height: 44px;
+  background: #20252e;
+  font-family: "Inter";
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 143%;
+  color: #e0e6f2;
+}
+
+.button.delete {
+  font-family: "Inter";
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 143%;
+  color: #ffa2ad;
+  border: 1px solid #49303a;
+  background: #2a2028;
+}
+
+.button img {
+  margin-right: 10px;
+  width: 24px;
+  height: 24px;
+}
+
+.container {
+  padding: 10px;
+}
+
+.container .button {
+  margin-bottom: 6px;
+}
+
+.container .button:last-child {
+  margin-bottom: 0;
+}

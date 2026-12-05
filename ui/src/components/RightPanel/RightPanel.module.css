@@ -1,0 +1,55 @@
+.RightPanel {
+  height: 100%;
+  overflow: hidden;
+  border-left: 1px solid #2c3240;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 16px;
+  border-bottom: 1px solid #2c3240;
+}
+
+.heading {
+  display: flex;
+}
+
+.heading h2 {
+  font-family: "Inter";
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 143%;
+  letter-spacing: 0.14em;
+  color: #f0f3fa;
+}
+
+.heading img {
+  width: 19px;
+  height: 19px;
+  margin-right: 8px;
+}
+
+.descriptor::before {
+  border-radius: 9999px;
+  width: 6px;
+  height: 6px;
+  box-shadow: 0 0 8px 0 rgba(100, 230, 169, 0.5);
+  background: #64e6a9;
+  content: "";
+  display: inline-block;
+  margin-right: 5px;
+}
+
+.descriptor {
+  font-family: "Inter";
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 133%;
+  color: #8ce5ba;
+  border: 1px solid #305345;
+  border-radius: 8px;
+  padding: 4px 8px;
+  background: #1b302a;
+}

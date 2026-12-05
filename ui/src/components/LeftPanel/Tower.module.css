@@ -1,0 +1,57 @@
+.towerHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid #303646;
+  border-radius: 10px;
+  height: 70px;
+  background: #20242e;
+  padding: 16px 12px;
+}
+
+.towerContent {
+  display: flex;
+  align-items: center;
+}
+
+.towerContent img {
+  margin-right: 12px;
+}
+
+.towerInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.towerInfo h3 {
+  font-family: "Inter";
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 143%;
+  color: #f0f3fa;
+}
+
+.towerInfo span {
+  font-family: "Inter";
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 143%;
+  color: #b1bdd1;
+}
+
+.active {
+  border: 1px solid #518cff;
+  border-radius: 10px;
+  box-shadow: 0 0 15px 0 rgba(69, 133, 255, 0.07);
+  background: #202b41;
+}
+
+.active .towerHeader {
+  border: none;
+  border-radius: 10px 10px 0 0;
+  height: 70px;
+  background: #202b41;
+  border-bottom: 1px solid #2c3240;
+  padding: 16px 12px;
+}

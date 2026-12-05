@@ -1,0 +1,33 @@
+.towers {
+  border-bottom: 1px solid #2c3240;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.towers::-webkit-scrollbar {
+  width: 8px;
+}
+
+.towers::-webkit-scrollbar-track {
+  background-color: #1e1e24;
+  border-radius: 5px;
+}
+
+.towers::-webkit-scrollbar-thumb {
+  background-color: #3b3b4a;
+  border-radius: 5px;
+  border: 2px solid #1e1e24;
+}
+
+.container {
+  margin: 14px 24px;
+}
+
+.container .tower {
+  margin-bottom: 10px;
+}
+
+.container .tower:last-child {
+  margin-bottom: 0;
+}
